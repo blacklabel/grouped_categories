@@ -107,6 +107,20 @@
 		options.depth = mathMax(options.depth, depth);
 	}
 
+	// Checks if none of the categories is an object, so the list
+	// is exactly what Highcharts expects without the plugin
+	function isPlainList(cats) {
+		var len = cats.length;
+
+		while (len--) {
+			if (typeof cats[len] === 'object') {
+				return false;
+			}
+		}
+
+		return true;
+	}
+
 	// Pushes part of grid to path
 	function addGridPart(path, d, width) {
 		// Based on crispLine from HC (#65)
@@ -204,7 +218,11 @@
 
 		// set axis properties
 		this.categoriesTree = categories;
-		this.categories = reverseTree;
+		// Keep plain categories as they are, so axis.categories and
+		// point.category are the same as without the plugin
+		if (!isPlainList(categories)) {
+			this.categories = reverseTree;
+		}
 		this.isGrouped = stats.depth !== 0;
 		this.labelsDepth = stats.depth;
 		this.labelsSizes = [];
@@ -438,7 +456,7 @@
 				chart: axis.chart,
 				isFirst: tick.isFirst,
 				isLast: tick.isLast,
-				value: category.name,
+				value: category instanceof Category ? category.name : category,
 				pos: tick.pos
 			}));
 
